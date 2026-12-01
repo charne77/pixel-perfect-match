@@ -1,23 +1,45 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, FileText, Lightbulb, Mail, MessageSquareText, Plus, Search, Sparkles, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useWorkspace } from "@/components/workspace-provider";
+import { pageHead, toolInfo, type Draft, type ToolKind } from "@/lib/workspace";
+import workspaceImage from "@/assets/workspace-still-life.png.asset.json";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => pageHead("Dashboard", "Your calm, focused workspace for professional emails, meeting notes, and research drafts."),
   component: Index,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const tools: ToolKind[] = ["email", "meeting", "research"];
+const icons = { email: Mail, meeting: MessageSquareText, research: Search };
 function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+  const { workspace, newDraft, openDraft, deleteDraft, ready } = useWorkspace();
+  const navigate = useNavigate();
+  const [filter, setFilter] = useState("all");
+  const [query, setQuery] = useState("");
+  const [showAll, setShowAll] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+  const matching = workspace.drafts.filter(draft => (filter === "all" || draft.kind === filter) && `${draft.title} ${draft.input} ${draft.output}`.toLowerCase().includes(query.toLowerCase()));
+  const drafts = showAll ? matching : matching.slice(0, 4);
+  function start(kind: ToolKind) { newDraft(kind); navigate({ to: toolInfo[kind].path }); }
+  function open(draft: Draft) { openDraft(draft); navigate({ to: toolInfo[draft.kind].path }); }
+  return <div className="page-enter">
+    <div className="mb-7 flex flex-wrap items-center justify-between gap-4"><div><p className="mb-2 text-[10px] font-semibold tracking-widest text-muted-foreground">A LITTLE CLARITY. A LOT MORE POSSIBILITY.</p><h1 className="font-display text-3xl">Welcome to your workspace<span className="text-primary">.</span></h1><p className="mt-2 text-sm text-muted-foreground">Make room for the work that matters.</p></div><Button variant="outline" onClick={() => start("email")}><Plus />New draft</Button></div>
+    <section className="welcome-scene">
+      <img src={workspaceImage.url} alt="Coffee, a linen notebook, and a brass pen on an emerald desk" />
+      <div className="welcome-copy"><p className="mb-3 flex items-center gap-2 text-[10px] font-medium tracking-widest"><Sparkles size={13} />AI WORKPLACE PRODUCTIVITY ASSISTANT</p><h2 className="font-display text-3xl leading-snug">A calmer way to<br />get things done.</h2><p className="mt-3 max-w-sm text-xs leading-relaxed text-hero-foreground/75">Thoughtful emails. Clearer meetings. Smarter research.<br className="hidden lg:block" /> Your best work starts with a little space to think.</p><Button variant="hero" className="mt-5" onClick={() => start("email")}>Let’s get started<ArrowRight /></Button></div>
+    </section>
+    <section className="mt-8"><div className="mb-5 flex items-end justify-between gap-4"><div><h2 className="text-lg font-semibold">Your everyday essentials</h2><p className="mt-1 text-xs text-muted-foreground">Three thoughtful tools. One productive day.</p></div><span className="hidden text-[10px] text-muted-foreground sm:block">LESS BUSYWORK. MORE GOOD WORK.</span></div><div className="grid gap-5 lg:grid-cols-3">{tools.map(kind => { const info = toolInfo[kind]; const Icon = icons[kind]; return <article key={kind} className="tool-card"><div className="mb-5 flex items-center justify-between"><div className={`tool-symbol ${kind}`}><Icon size={22} strokeWidth={1.6} /></div><ArrowUpRight size={17} className="text-muted-foreground" /></div><h3 className="text-base font-semibold">{info.title}</h3><p className="mb-5 mt-2 text-xs leading-relaxed text-muted-foreground">{info.cardDescription}</p><div className="mb-6 flex flex-wrap gap-2">{(kind === "email" ? ["3 writing tones", "Personalized drafts"] : kind === "meeting" ? ["Key decisions", "Action items"] : ["Clear summaries", "Practical insights"]).map(label => <span key={label} className="flex items-center gap-1 text-[10px] text-muted-foreground"><Check size={11} className="text-primary" />{label}</span>)}</div><Button variant="link" asChild className="mt-auto h-auto justify-between border-t border-border px-0 pt-4 text-xs"><Link to={info.path}>{kind === "email" ? "Write an email" : kind === "meeting" ? "Summarize a meeting" : "Explore a topic"}<ArrowRight /></Link></Button></article>; })}</div></section>
+    <div className="mt-8 grid items-start gap-7 xl:grid-cols-[minmax(0,1fr)_280px]">
+      <section className="min-w-0"><div className="mb-4 flex items-center justify-between gap-4"><div><h2 className="text-lg font-semibold">Recent drafts</h2><p className="mt-1 text-xs text-muted-foreground">Pick up right where you left off.</p></div>{workspace.drafts.length > 4 && <Button variant="link" size="sm" onClick={() => setShowAll(value => !value)}>{showAll ? "Show recent" : "View all"}<ArrowUpRight /></Button>}</div>
+        {workspace.drafts.length > 0 && <div className="mb-3 flex gap-3"><div className="relative flex-1"><Search className="absolute left-3 top-2.5 text-muted-foreground" size={14} /><Input aria-label="Search drafts" placeholder="Search drafts…" className="pl-9" value={query} onChange={event => setQuery(event.target.value)} /></div><div className="relative"><select aria-label="Filter drafts" className="h-9 appearance-none rounded-md border border-input bg-card pl-3 pr-8 text-xs" value={filter} onChange={event => setFilter(event.target.value)}><option value="all">All tools</option><option value="email">Emails</option><option value="meeting">Meetings</option><option value="research">Research</option></select><ChevronDown size={13} className="pointer-events-none absolute right-3 top-3 text-muted-foreground" /></div></div>}
+        <div className="overflow-hidden rounded-lg border border-border bg-card"><div className="grid grid-cols-[1fr_90px] border-b border-border bg-muted/60 px-5 py-3 text-[10px] font-medium text-muted-foreground sm:grid-cols-[1fr_100px_115px_30px]"><span>DRAFT NAME</span><span className="hidden sm:block">TOOL</span><span>LAST EDITED</span><span className="hidden sm:block" /></div>
+        {!ready ? <div role="status" className="p-12 text-center text-sm text-muted-foreground">Loading your workspace…</div> : drafts.length ? drafts.map(draft => { const Icon = icons[draft.kind]; return <div key={draft.id} className="grid grid-cols-[1fr_40px] items-center gap-2 border-b border-border px-5 py-4 last:border-0 sm:grid-cols-[1fr_100px_115px_30px]"><Button variant="ghost" className="h-auto min-w-0 justify-start p-0 text-left hover:bg-transparent" onClick={() => open(draft)}><Icon className="text-primary" /><span className="truncate text-xs">{draft.title}</span></Button><span className="hidden text-[10px] text-muted-foreground sm:block">{toolInfo[draft.kind].label}</span><span className="hidden text-[10px] text-muted-foreground sm:block">{new Date(draft.updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span><Button variant="ghost" size="icon" aria-label={`Delete ${draft.title}`} title="Delete draft" className="size-7" onClick={() => setPendingDelete(draft.id)}><Trash2 className="text-muted-foreground" /></Button></div>; }) : <div className="flex min-h-44 flex-col items-center justify-center px-5 py-6 text-center"><FileText size={25} className="mb-3 text-muted-foreground/50" /><h3 className="text-xs font-medium">{workspace.drafts.length ? "No matching drafts" : "A fresh start looks good on you"}</h3><p className="mt-2 text-[11px] text-muted-foreground">{workspace.drafts.length ? "Try another search or tool." : "Your saved drafts will find a home here."}</p>{!workspace.drafts.length && <Button variant="link" size="sm" className="mt-2" onClick={() => start("email")}>Create your first draft<ArrowRight /></Button>}</div>}
+        </div>
+        {pendingDelete && <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-l-2 border-gold bg-gold-soft p-3"><p className="text-xs">Delete this saved draft? This cannot be undone.</p><div className="flex gap-2"><Button variant="ghost" size="sm" onClick={() => setPendingDelete(null)}>Cancel</Button><Button variant="destructive" size="sm" onClick={() => { deleteDraft(pendingDelete); setPendingDelete(null); }}>Delete draft</Button></div></div>}
+      </section>
+      <aside className="border-l-2 border-gold bg-gold-soft p-5"><div className="mb-3 flex items-center gap-2 text-[10px] font-semibold tracking-widest text-gold"><Lightbulb size={16} />A SMALL TIP, A BIG DIFFERENCE</div><h3 className="font-display text-lg">Better context.<br />Better results.</h3><p className="mt-3 text-xs leading-relaxed text-muted-foreground">The who, the why, and the desired outcome. A little detail makes a thoughtful brief go a long way.</p><div className="mt-5 border-t border-gold/20 pt-4 text-[10px] leading-relaxed text-muted-foreground">A gentle reminder: AI is a helping hand, not the final word. Always make it your own.</div></aside>
     </div>
-  );
+  </div>;
 }

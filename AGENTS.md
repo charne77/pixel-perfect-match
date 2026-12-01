@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Use a shared workspace provider and root navigation shell with separate content routes so tools share browser-only drafts without duplicating state.
+- Read and validate browser storage only after hydration, and keep provider credentials out of the browser; frontend-only mode must never simulate AI generation.
+- Define workspace styling in the global semantic design system and use shared design controls to keep all views consistent.
