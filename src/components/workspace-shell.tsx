@@ -30,7 +30,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
       </div>
     </aside>
     <main className="workspace-main">
-      <header className="workspace-topbar"><div className="flex items-center gap-3"><Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMenuOpen(true)} aria-label="Open navigation"><Menu /></Button><span className="text-sm text-muted-foreground">Workspace</span><ChevronRight size={13} className="text-muted-foreground" /><span className="text-sm font-medium">{page}</span></div><Link to="/settings" className="flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-[11px] text-muted-foreground"><span className="status-dot" />AI not connected<ArrowUpRight size={12} /></Link></header>
+      <header className="workspace-topbar"><div className="flex items-center gap-3"><Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMenuOpen(true)} aria-label="Open navigation"><Menu /></Button><span className="text-sm text-muted-foreground">Workspace</span><ChevronRight size={13} className="text-muted-foreground" /><span className="text-sm font-medium">{page}</span></div><Link to="/settings" className="flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-[11px] text-muted-foreground"><span className="status-dot connected" />AI connected<ArrowUpRight size={12} /></Link></header>
       <div className="workspace-content">{children}<footer className="workspace-footer"><span className="flex items-center gap-2"><Sparkles size={13} className="text-gold" />Thoughtfully made for your working day.</span><span>AI outputs may be inaccurate. Always review before use.</span></footer></div>
     </main>
   </div>;

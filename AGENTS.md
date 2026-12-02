@@ -31,5 +31,5 @@ use the editor.
 
 ## Application architecture
 - Use a shared workspace provider and root navigation shell with separate content routes so tools share browser-only drafts without duplicating state.
-- Read and validate browser storage only after hydration, and keep provider credentials out of the browser; frontend-only mode must never simulate AI generation.
+- Read and validate browser storage only after hydration, and keep provider credentials out of the browser; AI generation runs only in server functions (src/lib/ai.*) via the Lovable AI Gateway; never simulate output.
 - Define workspace styling in the global semantic design system and use shared design controls to keep all views consistent.

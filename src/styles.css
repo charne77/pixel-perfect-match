@@ -201,6 +201,7 @@
 .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 24px; border-bottom: 1px solid var(--border); }
 .workspace-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--border); margin-top: 34px; padding-top: 20px; color: var(--muted-foreground); font-size: 11px; }
 .status-dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; }
+.status-dot.connected { background: var(--primary); }
 .page-enter { animation: page-enter 350ms ease both; }
 @keyframes page-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 @media (min-width: 1600px) { .workspace-content { padding-top: 45px; } .welcome-scene { min-height: 280px; } }
